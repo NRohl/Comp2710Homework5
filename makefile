@@ -1,9 +1,15 @@
-CC=g++
-all: main.o
-	$(CC) -std=c++20 main.o
+CC = g++
+CFLAGS = -std=c++20
+TARGET = a.out
+OBJ = main.o
 
-main: main.o $(DEPS)
-	$(CC) -c -std=c++20 main.cpp
+all: $(TARGET)
 
-clean: 
-	rm *.o *.out
+$(TARGET): $(OBJ)
+	$(CC) $(OBJ) -o $(TARGET)
+
+$(OBJ): main.cpp
+	$(CC) $(CFLAGS) -c main.cpp -o $(OBJ)
+
+clean:
+	rm -f *.o *.out

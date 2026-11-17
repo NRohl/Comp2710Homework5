@@ -24,7 +24,7 @@ int get_rand_num_100(){
 std::string format_to_percent(int top,int bottom){
     double top_float = static_cast<double>(top) ;
     double bottom_float = static_cast<double>(bottom);
-    double pct = top_float / bottom_float;
+    double pct = top_float / bottom_float * 100;
     return std::format("{:.{}f}%", pct, 2);
 }
 /* Input: A_alive indicates whether Aaron is alive 
