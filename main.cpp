@@ -1,0 +1,348 @@
+#include <iostream>
+#include <stdlib.h>
+#include <assert.h>
+#include <ctime>
+#include <format>
+#include <string>
+
+// Constants all four required. 
+const int aaron_accuracy = 33;
+const int bob_accuracy = 50; 
+const int charlie_accuracy = 100;
+const int num_runs = 10000;
+
+// Seed rng using time -- see examples pdf. 
+void init_rng(){
+    srand(time(0));
+    return;
+}
+
+int get_rand_num_100(){
+    return rand()%100;
+}
+
+std::string format_to_percent(int top,int bottom){
+    double top_float = static_cast<double>(top) ;
+    double bottom_float = static_cast<double>(bottom);
+    double pct = top_float / bottom_float;
+    return std::format("{:.{}f}%", pct, 2);
+}
+/* Input: A_alive indicates whether Aaron is alive 
+* B_alive indicates whether Bob is alive 
+* C_alive indicates whether Charlie is alive 
+* Return: true if at least two are alive
+* otherwise return false 
+*/
+bool at_least_two_alive(bool A_alive, bool B_alive, bool C_alive) {
+    if(A_alive && B_alive || B_alive && C_alive || A_alive && C_alive){
+        return true;
+    }
+    else {
+        return false;
+    }
+}
+
+/* Strategy 1: Use call by reference
+* Input: B_alive indicates whether Bob alive or dead
+* C_alive indicates whether Charlie is alive or dead
+* Return: Change B_alive into false if Bob is killed.
+* Change C_alive into false if Charlie is killed.
+*/
+void Aaron_shoots1(bool& B_alive, bool& C_alive) {
+    if (C_alive){
+        if (get_rand_num_100() <= aaron_accuracy){
+            // Hit
+            C_alive = false;
+            //std::cout << "Aaron shot Charlie." << std::endl;
+            return;
+        }
+        else{
+            // Miss
+            //std::cout << "Aaron missed Charlie." << std::endl;
+            return;
+        }
+    }
+    else {
+        if (B_alive){
+            if (get_rand_num_100() <= aaron_accuracy){
+                // Hit
+                B_alive = false;
+                //std::cout << "Aaron shot Bob." << std::endl;
+                return;
+            }
+            else{
+                // Miss
+                //std::cout << "Aaron missed Bob." << std::endl;
+                return;
+            }
+        }
+        else {
+            std::cout << "Aaron had no one to shoot?" << std::endl;
+            return;
+        }
+    }
+}
+
+/* Call by reference
+* Input: A_alive indicates if Aaron is alive or dead
+* C_alive indicates whether Charlie is alive or dead
+* Return: Change A_alive into false if Aaron is killed.
+* Change C_alive into false if Charlie is killed.
+*/
+void Bob_shoots(bool& A_alive, bool& C_alive) {
+    if (C_alive){
+        if (get_rand_num_100() <= bob_accuracy){
+            // Hit
+            C_alive = false;
+            //std::cout << "Bob shot Charlie." << std::endl;
+            return;
+        }
+        else{
+            // Miss
+            //std::cout << "Bob missed Charlie." << std::endl;
+            return;
+        }
+    }
+    else {
+        if (A_alive){
+            if (get_rand_num_100() <= bob_accuracy){
+                // Hit
+                A_alive = false;
+                //std::cout << "Bob shot Aaron." << std::endl;
+                return;
+            }
+            else{
+                // Miss
+                //std::cout << "Bob missed Aaron." << std::endl;
+                return;
+            }
+        }
+        else {
+            std::cout << "Bob had no one to shoot?" << std::endl;
+            return;
+        }
+    }
+}
+
+/* Call by reference
+* Input: A_alive indicates if Aaron is alive or dead
+* B_alive indicates whether Bob is alive or dead
+* Return: Change A_alive into false if Aaron is killed.
+* Change B_alive into false if Bob is killed.
+*/
+void Charlie_shoots(bool& A_alive, bool& B_alive) {
+    if (B_alive){
+        if (get_rand_num_100() <= charlie_accuracy){
+            // Hit
+            B_alive = false;
+            //std::cout << "Charlie shot Bob." << std::endl;
+            return;
+        }
+        else{
+            // Miss
+            //std::cout << "Charlie missed Bob." << std::endl;
+            return;
+        }
+    }
+    else {
+        if (A_alive){
+            if (get_rand_num_100() <= charlie_accuracy){
+                // Hit
+                A_alive = false;
+                //std::cout << "Charlie shot Aaron." << std::endl;
+                return;
+            }
+            else{
+                // Miss
+                //std::cout << "Charlie missed Aaron." << std::endl;
+                return;
+            }
+        }
+        else {
+            std::cout << "Charlie had no one to shoot?" << std::endl;
+            return;
+        }
+    }
+}
+
+/* Strategy 2: Use call by reference
+* Input: B_alive indicates whether Bob alive or dead
+* C_alive indicates whether Charlie is alive or dead
+* Return: Change B_alive into false if Bob is killed.
+* Change C_alive into false if Charlie is killed.
+*/
+void Aaron_shoots2(bool& B_alive, bool& C_alive) {
+    if (B_alive && C_alive){
+        // First Shot so miss intentionally.
+        //std::cout << "Aaron missed his first shot." << std::endl;
+        return;
+    }
+    else {
+        // Not first shot. One is dead.
+        if (C_alive){
+            if (get_rand_num_100() <= aaron_accuracy){
+                // Hit
+                C_alive = false;
+                //std::cout << "Aaron shot Charlie." << std::endl;
+                return;
+            }
+            else{
+                // Miss
+                //std::cout << "Aaron missed Charlie." << std::endl;
+                return;
+            }
+        }
+        else {
+            if (B_alive){
+                if (get_rand_num_100() <= aaron_accuracy){
+                    // Hit
+                    B_alive = false;
+                    //std::cout << "Aaron shot Bob." << std::endl;
+                    return;
+                }
+                else{
+                    // Miss
+                    //std::cout << "Aaron missed Bob." << std::endl;
+                    return;
+                }
+            }
+            else {
+                std::cout << "Aaron had no one to shoot?" << std::endl;
+                return;
+            }
+        }
+    }
+   
+}
+
+int sim_round_strategy_one(){
+    bool A_alive = true;
+    bool B_alive = true;
+    bool C_alive = true;
+    while (at_least_two_alive(A_alive,B_alive,C_alive)){
+        if (A_alive){
+            Aaron_shoots1(B_alive,C_alive);
+        }
+        if (B_alive){
+            Bob_shoots(A_alive,C_alive);
+        }
+        if (C_alive){
+            Charlie_shoots(A_alive,B_alive);
+        }
+
+    }
+    //std::cout << "Round Over." << std::endl;
+    if (A_alive){
+        //std::cout << "Aaron won." << std::endl;
+        return 1;
+    }
+    if (B_alive){
+        //std::cout << "Bob won." << std::endl;
+        return 2;
+    }
+    if (C_alive){
+        //std::cout << "Charlie won." << std::endl;
+        return 3;
+    }
+    std::cout << "Error no one won?" << std::endl;
+    return 0;
+}
+
+int sim_round_strategy_two(){
+    bool A_alive = true;
+    bool B_alive = true;
+    bool C_alive = true;
+    while (at_least_two_alive(A_alive,B_alive,C_alive)){
+        if (A_alive){
+            Aaron_shoots2(B_alive,C_alive);
+        }
+        if (B_alive){
+            Bob_shoots(A_alive,C_alive);
+        }
+        if (C_alive){
+            Charlie_shoots(A_alive,B_alive);
+        }
+
+    }
+    //std::cout << "Round Over." << std::endl;
+    if (A_alive){
+        //std::cout << "Aaron won." << std::endl;
+        return 1;
+    }
+    if (B_alive){
+        //std::cout << "Bob won." << std::endl;
+        return 2;
+    }
+    if (C_alive){
+        //std::cout << "Charlie won." << std::endl;
+        return 3;
+    }
+    std::cout << "Error no one won?" << std::endl;
+    return 0;
+}
+
+int sim_strategy_one(){
+    std::cout << "Strategy 1." << std::endl;
+    int Aaron_win_num = 0;
+    int Bob_win_num = 0;
+    int Charlie_win_num = 0;
+    for (int i = 0; i < num_runs; i++) {
+        int result = sim_round_strategy_one();
+        switch(result){
+            case 1:
+                Aaron_win_num++;
+                break;
+            case 2:
+                Bob_win_num++;
+                break;
+            case 3:
+                Charlie_win_num++;
+                break;
+        }
+    }
+    std::cout << "Aaron won " << Aaron_win_num << " games out of " << num_runs << std::endl;
+    std::cout << "Bob won " << Bob_win_num << " games out of " << num_runs << std::endl;
+    std::cout << "Charlie won " << Charlie_win_num << " games out of " << num_runs << std::endl;
+    return Aaron_win_num;
+}
+int sim_strategy_two(){
+    std::cout << "Strategy 2." << std::endl;
+    int Aaron_win_num = 0;
+    int Bob_win_num = 0;
+    int Charlie_win_num = 0;
+    for (int i = 0; i < num_runs; i++) {
+        int result = sim_round_strategy_two();
+        switch(result){
+            case 1:
+                Aaron_win_num++;
+                break;
+            case 2:
+                Bob_win_num++;
+                break;
+            case 3:
+                Charlie_win_num++;
+                break;
+        }
+    }
+    
+    std::cout << "Aaron won " << Aaron_win_num << " games out of " << num_runs << " or " << format_to_percent(Aaron_win_num,num_runs) << std::endl;
+    std::cout << "Bob won " << Bob_win_num << " games out of " << num_runs << " or " << format_to_percent(Bob_win_num,num_runs) << std::endl;
+    std::cout << "Charlie won " << Charlie_win_num << " games out of " << num_runs << " or " << format_to_percent(Charlie_win_num,num_runs) << std::endl;
+    return Aaron_win_num;
+}
+
+int main(){
+    init_rng();
+    int aaron_one = sim_strategy_one();
+    int aaron_two = sim_strategy_two();
+    if (aaron_one > aaron_two){
+        std::cout << "Strategy 1 is better than Strategy 2" << std::endl;
+    }
+    else if (aaron_one < aaron_two){
+        std::cout << "Strategy 2 is better than Strategy 1" << std::endl;
+    }
+    else {
+        std::cout << "Strategy 1 is better equal to Strategy 2" << std::endl;
+    }
+    return 0;
+}
