@@ -16,11 +16,11 @@ void init_rng(){
     srand(time(0));
     return;
 }
-
+// Returns an int in the range 0 to 99
 int get_rand_num_100(){
     return rand()%100;
 }
-
+// Returns a percent calculated from a top (numerator) and a bottom (denominator), both ints. Converts into a string with two decimal points. 
 std::string format_to_percent(int top,int bottom){
     double top_float = static_cast<double>(top) ;
     double bottom_float = static_cast<double>(bottom);
