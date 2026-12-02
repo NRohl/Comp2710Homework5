@@ -331,10 +331,63 @@ int sim_strategy_two(){
     return Aaron_win_num;
 }
 
+void test_at_least_two_alive() {
+    std::cout << "Unit Testing 1: at_least_two_alive()\n";
+
+    assert(at_least_two_alive(true,  true,  true));
+    assert(at_least_two_alive(false, true,  true));
+    assert(at_least_two_alive(true,  false, true));
+    assert(at_least_two_alive(true,  true,  false));
+
+    assert(!at_least_two_alive(false, false, true));
+    assert(!at_least_two_alive(false, true,  false));
+    assert(!at_least_two_alive(true,  false, false));
+    assert(!at_least_two_alive(false, false, false));
+
+    std::cout << "All 8 cases passed.\n";
+}
+
+void test_Aaron_shoots1() {
+    std::cout << "Unit Testing 2: Aaron_shoots1()\n";
+
+    bool charlieWasHit = false;
+    bool bobWasHit = false;
+
+    // Repeat each case because Aaron can miss.
+    for (int i = 0; i < 100; ++i) {
+        // Both alive: Aaron targets Charlie, so Bob stays alive.
+        bool bobAlive = true;
+        bool charlieAlive = true;
+        Aaron_shoots1(bobAlive, charlieAlive);
+        assert(bobAlive);
+        charlieWasHit = charlieWasHit || !charlieAlive;
+
+        // Only Charlie alive: Bob stays out.
+        bobAlive = false;
+        charlieAlive = true;
+        Aaron_shoots1(bobAlive, charlieAlive);
+        assert(!bobAlive);
+
+        // Only Bob alive: Aaron targets Bob, and Charlie stays out.
+        bobAlive = true;
+        charlieAlive = false;
+        Aaron_shoots1(bobAlive, charlieAlive);
+        assert(!charlieAlive);
+        bobWasHit = bobWasHit || !bobAlive;
+    }
+
+    // Check that Aaron hit each target at least once.
+    assert(charlieWasHit);
+    assert(bobWasHit);
+    std::cout << "All 3 cases passed.\n";
+}
+
 int main(){
     init_rng();
+    test_at_least_two_alive();
     int aaron_one = sim_strategy_one();
     int aaron_two = sim_strategy_two();
+    test_Aaron_shoots1();
     if (aaron_one > aaron_two){
         std::cout << "Strategy 1 is better than Strategy 2" << std::endl;
     }
