@@ -1,5 +1,5 @@
 CC = g++
-CFLAGS = -std=c++20
+CFLAGS = -std=c++11
 TARGET = a.out
 OBJ = main.o
 

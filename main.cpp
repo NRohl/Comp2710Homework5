@@ -2,7 +2,8 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <ctime>
-#include <format>
+#include <iomanip>
+#include <sstream>
 #include <string>
 
 // Constants all four required. 
@@ -25,7 +26,9 @@ std::string format_to_percent(int top,int bottom){
     double top_float = static_cast<double>(top) ;
     double bottom_float = static_cast<double>(bottom);
     double pct = top_float / bottom_float * 100;
-    return std::format("{:.{}f}%", pct, 2);
+    std::ostringstream out;
+    out << std::fixed << std::setprecision(2) << pct << "%";
+    return out.str();
 }
 /* Input: A_alive indicates whether Aaron is alive 
 * B_alive indicates whether Bob is alive 
@@ -50,7 +53,7 @@ bool at_least_two_alive(bool A_alive, bool B_alive, bool C_alive) {
 */
 void Aaron_shoots1(bool& B_alive, bool& C_alive) {
     if (C_alive){
-        if (get_rand_num_100() <= aaron_accuracy){
+        if (get_rand_num_100() < aaron_accuracy){
             // Hit
             C_alive = false;
             //std::cout << "Aaron shot Charlie." << std::endl;
@@ -64,7 +67,7 @@ void Aaron_shoots1(bool& B_alive, bool& C_alive) {
     }
     else {
         if (B_alive){
-            if (get_rand_num_100() <= aaron_accuracy){
+            if (get_rand_num_100() < aaron_accuracy){
                 // Hit
                 B_alive = false;
                 //std::cout << "Aaron shot Bob." << std::endl;
@@ -91,7 +94,7 @@ void Aaron_shoots1(bool& B_alive, bool& C_alive) {
 */
 void Bob_shoots(bool& A_alive, bool& C_alive) {
     if (C_alive){
-        if (get_rand_num_100() <= bob_accuracy){
+        if (get_rand_num_100() < bob_accuracy){
             // Hit
             C_alive = false;
             //std::cout << "Bob shot Charlie." << std::endl;
@@ -105,7 +108,7 @@ void Bob_shoots(bool& A_alive, bool& C_alive) {
     }
     else {
         if (A_alive){
-            if (get_rand_num_100() <= bob_accuracy){
+            if (get_rand_num_100() < bob_accuracy){
                 // Hit
                 A_alive = false;
                 //std::cout << "Bob shot Aaron." << std::endl;
@@ -132,7 +135,7 @@ void Bob_shoots(bool& A_alive, bool& C_alive) {
 */
 void Charlie_shoots(bool& A_alive, bool& B_alive) {
     if (B_alive){
-        if (get_rand_num_100() <= charlie_accuracy){
+        if (get_rand_num_100() < charlie_accuracy){
             // Hit
             B_alive = false;
             //std::cout << "Charlie shot Bob." << std::endl;
@@ -146,7 +149,7 @@ void Charlie_shoots(bool& A_alive, bool& B_alive) {
     }
     else {
         if (A_alive){
-            if (get_rand_num_100() <= charlie_accuracy){
+            if (get_rand_num_100() < charlie_accuracy){
                 // Hit
                 A_alive = false;
                 //std::cout << "Charlie shot Aaron." << std::endl;
@@ -180,7 +183,7 @@ void Aaron_shoots2(bool& B_alive, bool& C_alive) {
     else {
         // Not first shot. One is dead.
         if (C_alive){
-            if (get_rand_num_100() <= aaron_accuracy){
+            if (get_rand_num_100() < aaron_accuracy){
                 // Hit
                 C_alive = false;
                 //std::cout << "Aaron shot Charlie." << std::endl;
@@ -194,7 +197,7 @@ void Aaron_shoots2(bool& B_alive, bool& C_alive) {
         }
         else {
             if (B_alive){
-                if (get_rand_num_100() <= aaron_accuracy){
+                if (get_rand_num_100() < aaron_accuracy){
                     // Hit
                     B_alive = false;
                     //std::cout << "Aaron shot Bob." << std::endl;
@@ -300,9 +303,12 @@ int sim_strategy_one(){
                 break;
         }
     }
-    std::cout << "Aaron won " << Aaron_win_num << " games out of " << num_runs << std::endl;
-    std::cout << "Bob won " << Bob_win_num << " games out of " << num_runs << std::endl;
-    std::cout << "Charlie won " << Charlie_win_num << " games out of " << num_runs << std::endl;
+    std::cout << "Aaron won " << Aaron_win_num << " games out of " << num_runs
+          << " or " << format_to_percent(Aaron_win_num, num_runs) << '\n';
+    std::cout << "Bob won " << Bob_win_num << " games out of " << num_runs
+          << " or " << format_to_percent(Bob_win_num, num_runs) << '\n';
+    std::cout << "Charlie won " << Charlie_win_num << " games out of " << num_runs
+          << " or " << format_to_percent(Charlie_win_num, num_runs) << '\n';
     return Aaron_win_num;
 }
 int sim_strategy_two(){
@@ -382,12 +388,114 @@ void test_Aaron_shoots1() {
     std::cout << "All 3 cases passed.\n";
 }
 
+void test_Bob_shoots() {
+    std::cout << "Unit Testing 3: Bob_shoots()\n";
+
+    bool hitCharlieWithBothAlive = false;
+    bool hitCharlieAlone = false;
+    bool hitAaronAlone = false;
+
+    // Repeat each case because Bob can miss.
+    for (int i = 0; i < 100; ++i) {
+        // Both alive: Bob targets Charlie and leaves Aaron alone.
+        bool aaronAlive = true;
+        bool charlieAlive = true;
+        Bob_shoots(aaronAlive, charlieAlive);
+        assert(aaronAlive);
+        hitCharlieWithBothAlive = hitCharlieWithBothAlive || !charlieAlive;
+
+        // Only Charlie alive: Bob can hit Charlie.
+        aaronAlive = false;
+        charlieAlive = true;
+        Bob_shoots(aaronAlive, charlieAlive);
+        assert(!aaronAlive);
+        hitCharlieAlone = hitCharlieAlone || !charlieAlive;
+
+        // Only Aaron alive: Bob can hit Aaron.
+        aaronAlive = true;
+        charlieAlive = false;
+        Bob_shoots(aaronAlive, charlieAlive);
+        assert(!charlieAlive);
+        hitAaronAlone = hitAaronAlone || !aaronAlive;
+    }
+
+    // Make sure Bob landed at least one hit in each case.
+    assert(hitCharlieWithBothAlive);
+    assert(hitCharlieAlone);
+    assert(hitAaronAlone);
+    std::cout << "All 3 cases passed.\n";
+}
+
+void test_Charlie_shoots() {
+    std::cout << "Unit Testing 4: Charlie_shoots()\n";
+
+    // Both alive: Charlie hits Bob.
+    bool aaronAlive = true;
+    bool bobAlive = true;
+    Charlie_shoots(aaronAlive, bobAlive);
+    assert(aaronAlive && !bobAlive);
+
+    // Only Bob alive: Charlie hits Bob.
+    aaronAlive = false;
+    bobAlive = true;
+    Charlie_shoots(aaronAlive, bobAlive);
+    assert(!aaronAlive && !bobAlive);
+
+    // Only Aaron alive: Charlie hits Aaron.
+    aaronAlive = true;
+    bobAlive = false;
+    Charlie_shoots(aaronAlive, bobAlive);
+    assert(!aaronAlive && !bobAlive);
+
+    std::cout << "All 3 cases passed.\n";
+}
+
+void test_Aaron_shoots2() {
+    std::cout << "Unit Testing 5: Aaron_shoots2()\n";
+
+    bool charlieWasHit = false;
+    bool bobWasHit = false;
+
+    // Repeat each case because regular shots can miss.
+    for (int i = 0; i < 100; ++i) {
+        // Both alive: Aaron misses on purpose.
+        bool bobAlive = true;
+        bool charlieAlive = true;
+        Aaron_shoots2(bobAlive, charlieAlive);
+        assert(bobAlive && charlieAlive);
+
+        // Only Charlie alive: Aaron can hit Charlie.
+        bobAlive = false;
+        charlieAlive = true;
+        Aaron_shoots2(bobAlive, charlieAlive);
+        assert(!bobAlive);
+        charlieWasHit = charlieWasHit || !charlieAlive;
+
+        // Only Bob alive: Aaron can hit Bob.
+        bobAlive = true;
+        charlieAlive = false;
+        Aaron_shoots2(bobAlive, charlieAlive);
+        assert(!charlieAlive);
+        bobWasHit = bobWasHit || !bobAlive;
+    }
+
+    // Check that Aaron hit each opponent at least once.
+    assert(charlieWasHit);
+    assert(bobWasHit);
+    std::cout << "All 3 cases passed.\n";
+}
+
 int main(){
     init_rng();
     test_at_least_two_alive();
+    test_Aaron_shoots1();
+    test_Bob_shoots();
+    test_Charlie_shoots();
+    test_Aaron_shoots2();
+    
     int aaron_one = sim_strategy_one();
     int aaron_two = sim_strategy_two();
-    test_Aaron_shoots1();
+
     if (aaron_one > aaron_two){
         std::cout << "Strategy 1 is better than Strategy 2" << std::endl;
     }
