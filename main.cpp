@@ -337,152 +337,143 @@ int sim_strategy_two(){
     return Aaron_win_num;
 }
 
+bool random_shot_case_passed(void (*shoot)(bool&, bool&),
+                             bool firstAlive, bool secondAlive,
+                             bool firstIsTarget) {
+    bool sawHit = false;
+    bool sawMiss = false;
+
+    // Repeat the same starting case to check both outcomes.
+    for (int trial = 0; trial < 100; ++trial) {
+        bool first = firstAlive;
+        bool second = secondAlive;
+        shoot(first, second);
+
+        // The other player's status must stay the same.
+        if ((firstIsTarget && second != secondAlive) ||
+            (!firstIsTarget && first != firstAlive)) {
+            return false;
+        }
+
+        bool targetAlive = firstIsTarget ? first : second;
+        sawHit = sawHit || !targetAlive;
+        sawMiss = sawMiss || targetAlive;
+    }
+
+    return sawHit && sawMiss;
+}
+
 void test_at_least_two_alive() {
-    std::cout << "Unit Testing 1: at_least_two_alive()\n";
+    std::cout << "Unit Testing 1: Function - at_least_two_alive()\n";
 
-    assert(at_least_two_alive(true,  true,  true));
-    assert(at_least_two_alive(false, true,  true));
-    assert(at_least_two_alive(true,  false, true));
-    assert(at_least_two_alive(true,  true,  false));
+    std::cout << "Case 1: Aaron alive, Bob alive, Charlie alive\n";
+    assert(at_least_two_alive(true, true, true));
+    std::cout << "Case passed ...\n";
 
+    std::cout << "Case 2: Aaron dead, Bob alive, Charlie alive\n";
+    assert(at_least_two_alive(false, true, true));
+    std::cout << "Case passed ...\n";
+
+    std::cout << "Case 3: Aaron alive, Bob dead, Charlie alive\n";
+    assert(at_least_two_alive(true, false, true));
+    std::cout << "Case passed ...\n";
+
+    std::cout << "Case 4: Aaron alive, Bob alive, Charlie dead\n";
+    assert(at_least_two_alive(true, true, false));
+    std::cout << "Case passed ...\n";
+
+    std::cout << "Case 5: Aaron dead, Bob dead, Charlie alive\n";
     assert(!at_least_two_alive(false, false, true));
-    assert(!at_least_two_alive(false, true,  false));
-    assert(!at_least_two_alive(true,  false, false));
-    assert(!at_least_two_alive(false, false, false));
+    std::cout << "Case passed ...\n";
 
-    std::cout << "All 8 cases passed.\n";
+    std::cout << "Case 6: Aaron dead, Bob alive, Charlie dead\n";
+    assert(!at_least_two_alive(false, true, false));
+    std::cout << "Case passed ...\n";
+
+    std::cout << "Case 7: Aaron alive, Bob dead, Charlie dead\n";
+    assert(!at_least_two_alive(true, false, false));
+    std::cout << "Case passed ...\n";
+
+    std::cout << "Case 8: Aaron dead, Bob dead, Charlie dead\n";
+    assert(!at_least_two_alive(false, false, false));
+    std::cout << "Case passed ...\n";
 }
 
 void test_Aaron_shoots1() {
-    std::cout << "Unit Testing 2: Aaron_shoots1()\n";
+    std::cout << "Unit Testing 2: Function - Aaron_shoots1()\n";
 
-    bool charlieWasHit = false;
-    bool bobWasHit = false;
+    std::cout << "Case 1: Bob alive, Charlie alive. Aaron targets Charlie.\n";
+    assert(random_shot_case_passed(Aaron_shoots1, true, true, false));
+    std::cout << "Case passed ...\n";
 
-    // Repeat each case because Aaron can miss.
-    for (int i = 0; i < 100; ++i) {
-        // Both alive: Aaron targets Charlie, so Bob stays alive.
-        bool bobAlive = true;
-        bool charlieAlive = true;
-        Aaron_shoots1(bobAlive, charlieAlive);
-        assert(bobAlive);
-        charlieWasHit = charlieWasHit || !charlieAlive;
+    std::cout << "Case 2: Bob dead, Charlie alive. Aaron targets Charlie.\n";
+    assert(random_shot_case_passed(Aaron_shoots1, false, true, false));
+    std::cout << "Case passed ...\n";
 
-        // Only Charlie alive: Bob stays out.
-        bobAlive = false;
-        charlieAlive = true;
-        Aaron_shoots1(bobAlive, charlieAlive);
-        assert(!bobAlive);
-
-        // Only Bob alive: Aaron targets Bob, and Charlie stays out.
-        bobAlive = true;
-        charlieAlive = false;
-        Aaron_shoots1(bobAlive, charlieAlive);
-        assert(!charlieAlive);
-        bobWasHit = bobWasHit || !bobAlive;
-    }
-
-    // Check that Aaron hit each target at least once.
-    assert(charlieWasHit);
-    assert(bobWasHit);
-    std::cout << "All 3 cases passed.\n";
+    std::cout << "Case 3: Bob alive, Charlie dead. Aaron targets Bob.\n";
+    assert(random_shot_case_passed(Aaron_shoots1, true, false, true));
+    std::cout << "Case passed ...\n";
 }
 
 void test_Bob_shoots() {
-    std::cout << "Unit Testing 3: Bob_shoots()\n";
+    std::cout << "Unit Testing 3: Function - Bob_shoots()\n";
 
-    bool hitCharlieWithBothAlive = false;
-    bool hitCharlieAlone = false;
-    bool hitAaronAlone = false;
+    std::cout << "Case 1: Aaron alive, Charlie alive. Bob targets Charlie.\n";
+    assert(random_shot_case_passed(Bob_shoots, true, true, false));
+    std::cout << "Case passed ...\n";
 
-    // Repeat each case because Bob can miss.
-    for (int i = 0; i < 100; ++i) {
-        // Both alive: Bob targets Charlie and leaves Aaron alone.
-        bool aaronAlive = true;
-        bool charlieAlive = true;
-        Bob_shoots(aaronAlive, charlieAlive);
-        assert(aaronAlive);
-        hitCharlieWithBothAlive = hitCharlieWithBothAlive || !charlieAlive;
+    std::cout << "Case 2: Aaron dead, Charlie alive. Bob targets Charlie.\n";
+    assert(random_shot_case_passed(Bob_shoots, false, true, false));
+    std::cout << "Case passed ...\n";
 
-        // Only Charlie alive: Bob can hit Charlie.
-        aaronAlive = false;
-        charlieAlive = true;
-        Bob_shoots(aaronAlive, charlieAlive);
-        assert(!aaronAlive);
-        hitCharlieAlone = hitCharlieAlone || !charlieAlive;
-
-        // Only Aaron alive: Bob can hit Aaron.
-        aaronAlive = true;
-        charlieAlive = false;
-        Bob_shoots(aaronAlive, charlieAlive);
-        assert(!charlieAlive);
-        hitAaronAlone = hitAaronAlone || !aaronAlive;
-    }
-
-    // Make sure Bob landed at least one hit in each case.
-    assert(hitCharlieWithBothAlive);
-    assert(hitCharlieAlone);
-    assert(hitAaronAlone);
-    std::cout << "All 3 cases passed.\n";
+    std::cout << "Case 3: Aaron alive, Charlie dead. Bob targets Aaron.\n";
+    assert(random_shot_case_passed(Bob_shoots, true, false, true));
+    std::cout << "Case passed ...\n";
 }
 
 void test_Charlie_shoots() {
-    std::cout << "Unit Testing 4: Charlie_shoots()\n";
+    std::cout << "Unit Testing 4: Function - Charlie_shoots()\n";
 
-    // Both alive: Charlie hits Bob.
+    // Charlie always hits, so each case only needs one call.
+    std::cout << "Case 1: Aaron alive, Bob alive. Charlie hits Bob.\n";
     bool aaronAlive = true;
     bool bobAlive = true;
     Charlie_shoots(aaronAlive, bobAlive);
     assert(aaronAlive && !bobAlive);
+    std::cout << "Case passed ...\n";
 
-    // Only Bob alive: Charlie hits Bob.
+    std::cout << "Case 2: Aaron dead, Bob alive. Charlie hits Bob.\n";
     aaronAlive = false;
     bobAlive = true;
     Charlie_shoots(aaronAlive, bobAlive);
     assert(!aaronAlive && !bobAlive);
+    std::cout << "Case passed ...\n";
 
-    // Only Aaron alive: Charlie hits Aaron.
+    std::cout << "Case 3: Aaron alive, Bob dead. Charlie hits Aaron.\n";
     aaronAlive = true;
     bobAlive = false;
     Charlie_shoots(aaronAlive, bobAlive);
     assert(!aaronAlive && !bobAlive);
-
-    std::cout << "All 3 cases passed.\n";
+    std::cout << "Case passed ...\n";
 }
 
 void test_Aaron_shoots2() {
-    std::cout << "Unit Testing 5: Aaron_shoots2()\n";
+    std::cout << "Unit Testing 5: Function - Aaron_shoots2()\n";
 
-    bool charlieWasHit = false;
-    bool bobWasHit = false;
+    std::cout << "Case 1: Bob alive, Charlie alive. Aaron misses on purpose.\n";
+    bool bobAlive = true;
+    bool charlieAlive = true;
+    Aaron_shoots2(bobAlive, charlieAlive);
+    assert(bobAlive && charlieAlive);
+    std::cout << "Case passed ...\n";
 
-    // Repeat each case because regular shots can miss.
-    for (int i = 0; i < 100; ++i) {
-        // Both alive: Aaron misses on purpose.
-        bool bobAlive = true;
-        bool charlieAlive = true;
-        Aaron_shoots2(bobAlive, charlieAlive);
-        assert(bobAlive && charlieAlive);
+    std::cout << "Case 2: Bob dead, Charlie alive. Aaron targets Charlie.\n";
+    assert(random_shot_case_passed(Aaron_shoots2, false, true, false));
+    std::cout << "Case passed ...\n";
 
-        // Only Charlie alive: Aaron can hit Charlie.
-        bobAlive = false;
-        charlieAlive = true;
-        Aaron_shoots2(bobAlive, charlieAlive);
-        assert(!bobAlive);
-        charlieWasHit = charlieWasHit || !charlieAlive;
-
-        // Only Bob alive: Aaron can hit Bob.
-        bobAlive = true;
-        charlieAlive = false;
-        Aaron_shoots2(bobAlive, charlieAlive);
-        assert(!charlieAlive);
-        bobWasHit = bobWasHit || !bobAlive;
-    }
-
-    // Check that Aaron hit each opponent at least once.
-    assert(charlieWasHit);
-    assert(bobWasHit);
-    std::cout << "All 3 cases passed.\n";
+    std::cout << "Case 3: Bob alive, Charlie dead. Aaron targets Bob.\n";
+    assert(random_shot_case_passed(Aaron_shoots2, true, false, true));
+    std::cout << "Case passed ...\n";
 }
 
 int main(){
